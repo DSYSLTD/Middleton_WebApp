@@ -82,75 +82,87 @@ export default function Careers() {
   });
 
   const socialLinks = [
-    { icon: <Facebook className="w-5 h-5 text-white" />, href: "https://www.facebook.com/MiddletonFuneralServices", label: "Facebook" },
-    { icon: <Instagram className="w-5 h-5 text-white" />, href: "https://www.instagram.com/middletonfunerals", label: "Instagram" },
-    { icon: <XIcon className="w-4 h-4 text-white" />, href: "https://x.com/MiddletonCare", label: "X" },
-    { icon: <Linkedin className="w-5 h-5 text-white" />, href: "https://www.linkedin.com/company/middleton-funeral-services", label: "LinkedIn" },
-    { icon: <Youtube className="w-5 h-5 text-white" />, href: "#", label: "YouTube" }
+    { icon: <Facebook className="w-5 h-5" />, href: "https://www.facebook.com/MiddletonFuneralServices", label: "Facebook" },
+    { icon: <Instagram className="w-5 h-5" />, href: "https://www.instagram.com/middletonfunerals", label: "Instagram" },
+    { icon: <XIcon className="w-4 h-4" />, href: "https://x.com/MiddletonCare", label: "X" },
+    { icon: <Linkedin className="w-5 h-5" />, href: "https://www.linkedin.com/company/middleton-funeral-services", label: "LinkedIn" },
+    { icon: <Youtube className="w-5 h-5" />, href: "#", label: "YouTube" }
   ];
 
   return (
-    <main className="flex-grow bg-[#faf9f6] pb-0">
-      {/* Hero */}
-      <section className="bg-[#411548] text-white py-24 px-6 lg:px-12 text-center relative overflow-hidden">
-        <p className="text-[#C5A059] font-bold tracking-widest uppercase text-sm mb-4">Dedicated to Care & Compassion</p>
-        <h1 className="text-5xl lg:text-7xl font-bold mb-6 tracking-tight">CAREERS AT MIDDLETON <span className="text-[#C5A059]">FUNERAL SERVICES</span></h1>
-        <p className="text-lg text-white/85 max-w-2xl mx-auto mb-8 font-medium leading-relaxed">
-          Join a distinguished team providing reverent funeral arrangements, dignified cremations, and unwavering bereavement support to Minnesota families.
-        </p>
-        
-        {/* Social Media Integration */}
-        <motion.div 
-          className="flex justify-center items-center gap-4"
-          initial="hidden"
-          animate="visible"
-          variants={{
-            hidden: { opacity: 0 },
-            visible: {
-              opacity: 1,
-              transition: { staggerChildren: 0.1 }
-            }
-          }}
-        >
-          {socialLinks.map((link, idx) => (
-            <motion.a 
-              key={idx}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={link.label}
-              className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center transition-colors hover:bg-[#C5A059] hover:text-[#411548]"
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                visible: { opacity: 1, y: 0 }
-              }}
-              whileHover={{ scale: 1.1, backgroundColor: '#C5A059' }}
-              whileTap={{ scale: 0.95 }}
-            >
-              {link.icon}
-            </motion.a>
-          ))}
-        </motion.div>
+    <main className="flex-grow bg-white pb-0">
+      {/* Unified Hero Section */}
+      <section className="bg-[#411548] py-16 lg:py-20 px-4 relative overflow-hidden text-white">
+        <div className="container mx-auto px-4 max-w-7xl relative z-10 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+          >
+            <div className="inline-flex items-center gap-2 text-white font-black text-[9px] tracking-[0.3em] uppercase mb-4 p-2.5 px-6 bg-white/10 rounded-full border border-white/20">
+              <Heart size={12} className="text-white" /> Dedicated to Care &amp; Compassion
+            </div>
+            <h1 className="font-serif text-3xl md:text-5xl lg:text-6xl mb-4 uppercase font-black tracking-tight text-white">
+              Careers at Middleton Funeral Services
+            </h1>
+            <p className="text-white/80 text-sm md:text-base font-light max-w-2xl mx-auto leading-relaxed mb-8">
+              Join a distinguished team providing reverent funeral arrangements, dignified cremations, and unwavering bereavement support to Minnesota families.
+            </p>
+          </motion.div>
+
+          {/* Social Media Integration */}
+          <motion.div 
+            className="flex justify-center items-center gap-4"
+            initial="hidden"
+            animate="visible"
+            variants={{
+              hidden: { opacity: 0 },
+              visible: {
+                opacity: 1,
+                transition: { staggerChildren: 0.1 }
+              }
+            }}
+          >
+            {socialLinks.map((link, idx) => (
+              <motion.a 
+                key={idx}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={link.label}
+                className="w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center transition-colors hover:bg-white hover:text-[#411548]"
+                variants={{
+                  hidden: { opacity: 0, y: 20 },
+                  visible: { opacity: 1, y: 0 }
+                }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                {link.icon}
+              </motion.a>
+            ))}
+          </motion.div>
+        </div>
       </section>
 
       {/* Recruiting KPIs */}
       <section className="max-w-6xl mx-auto px-6 py-12 -mt-8 relative z-10">
         <div className="bg-white rounded-3xl shadow-xl p-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-center border border-gray-100">
           <div>
-            <p className="text-3xl font-extrabold text-[#411548] mb-1">10 Days</p>
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">Avg Time to Offer</p>
+            <p className="text-3xl font-serif font-black text-[#411548] mb-1">10 Days</p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Avg Time to Offer</p>
           </div>
           <div>
-            <p className="text-3xl font-extrabold text-[#411548] mb-1">{activeVacancies.length}</p>
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">Open Positions</p>
+            <p className="text-3xl font-serif font-black text-[#411548] mb-1">{activeVacancies.length}</p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Open Positions</p>
           </div>
           <div>
-            <p className="text-3xl font-extrabold text-[#411548] mb-1">96%</p>
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">Offer Acceptance</p>
+            <p className="text-3xl font-serif font-black text-[#411548] mb-1">96%</p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Offer Acceptance</p>
           </div>
           <div>
-            <p className="text-3xl font-extrabold text-[#411548] mb-1">Top Tier</p>
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">Career Stability</p>
+            <p className="text-3xl font-serif font-black text-[#411548] mb-1">Top Tier</p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Career Stability</p>
           </div>
         </div>
       </section>
@@ -158,29 +170,31 @@ export default function Careers() {
       {/* Impactful Mission Section */}
       <section className="max-w-7xl mx-auto px-6 lg:px-12 py-20">
         <div className="bg-[#411548] rounded-[3rem] p-10 lg:p-20 text-white relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#C5A059] opacity-15 rounded-full blur-3xl translate-x-1/3 -translate-y-1/3"></div>
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-black opacity-30 rounded-full blur-3xl -translate-x-1/3 translate-y-1/3"></div>
+          <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl translate-x-1/3 -translate-y-1/3"></div>
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-black/30 rounded-full blur-3xl -translate-x-1/3 translate-y-1/3"></div>
           
           <div className="max-w-3xl relative z-10">
-            <p className="text-[#C5A059] font-bold tracking-widest uppercase text-sm mb-4">Our Sacred Calling</p>
-            <h2 className="text-4xl lg:text-5xl font-extrabold uppercase mb-6 leading-tight tracking-tight">
-              MORE THAN A CAREER. A <span className="text-[#C5A059]">CALLING</span> TO SERVE FAMILIES WITH DIGNITY.
+            <span className="inline-flex items-center gap-4 text-xs font-bold tracking-[0.2em] uppercase text-white/70 mb-6">
+              <span className="w-12 h-[1px] bg-white/40"></span> Our Sacred Calling <span className="w-12 h-[1px] bg-white/40"></span>
+            </span>
+            <h2 className="text-4xl md:text-5xl font-serif font-black uppercase mb-6 leading-[1.05] tracking-tight text-white">
+              More Than A Career. A <span className="text-white italic font-light lowercase">calling</span> To Serve Families With Dignity.
             </h2>
-            <p className="text-xl text-white/85 font-medium leading-relaxed mb-10">
+            <p className="text-lg md:text-xl text-white/80 font-light leading-relaxed mb-10">
               At Middleton Funeral Services, our vocation centers on guiding families through grief with grace, peace, and unparalleled reverence. We provide modern mortuary facilities, personalized memorial planning, and enduring community support.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-white/20 pt-10">
               <div>
-                <p className="text-4xl font-extrabold text-[#C5A059] mb-2">5,000+</p>
-                <p className="text-sm font-bold text-white/70 uppercase tracking-wider">Families Served</p>
+                <p className="text-4xl font-serif font-black text-white mb-2">5,000+</p>
+                <p className="text-xs font-bold text-white/70 uppercase tracking-widest">Families Served</p>
               </div>
               <div>
-                <p className="text-4xl font-extrabold text-[#C5A059] mb-2">25+</p>
-                <p className="text-sm font-bold text-white/70 uppercase tracking-wider">Years of Trust</p>
+                <p className="text-4xl font-serif font-black text-white mb-2">25+</p>
+                <p className="text-xs font-bold text-white/70 uppercase tracking-widest">Years of Trust</p>
               </div>
               <div>
-                <p className="text-4xl font-extrabold text-[#C5A059] mb-2">MN</p>
-                <p className="text-sm font-bold text-white/70 uppercase tracking-wider">Twin Cities & Statewide</p>
+                <p className="text-4xl font-serif font-black text-white mb-2">MN</p>
+                <p className="text-xs font-bold text-white/70 uppercase tracking-widest">Twin Cities &amp; Statewide</p>
               </div>
             </div>
           </div>
@@ -188,40 +202,38 @@ export default function Careers() {
       </section>
 
       {/* Transparent Steps: Hiring Process */}
-      <section className="bg-gray-50 py-20 px-6 lg:px-12 border-y border-gray-100">
+      <section className="bg-gray-50 py-24 px-6 lg:px-12 border-y border-gray-100">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-3 justify-center mb-4">
-              <span className="w-8 h-1 bg-[#C5A059] rounded-full"></span>
-              <span className="text-[#C5A059] font-black tracking-[0.2em] text-xs uppercase block">JOIN OUR TEAM</span>
-              <span className="w-8 h-1 bg-[#C5A059] rounded-full"></span>
-            </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#411548] leading-tight mb-6">
-              OUR <span className="text-[#C5A059]">HIRING PROCESS</span>
+            <span className="inline-flex items-center gap-4 text-xs font-bold tracking-[0.2em] uppercase text-[#411548] mb-4">
+              <span className="w-12 h-[2px] bg-[#411548]"></span> Join Our Team <span className="w-12 h-[2px] bg-[#411548]"></span>
+            </span>
+            <h2 className="text-4xl md:text-6xl font-serif font-black text-[#411548] uppercase leading-[0.95] tracking-tight mb-6">
+              Our <span className="text-black italic font-light lowercase">hiring process</span>
             </h2>
           </div>
           <div className="grid md:grid-cols-4 gap-8 text-center relative">
-            <div className="hidden md:block absolute top-[28px] left-[10%] right-[10%] h-1 bg-gray-200" />
+            <div className="hidden md:block absolute top-[28px] left-[10%] right-[10%] h-0.5 bg-gray-200" />
             
             <div className="relative z-10 flex flex-col items-center">
-              <div className="w-14 h-14 rounded-full bg-[#411548] text-[#C5A059] flex items-center justify-center font-bold text-xl mb-6 shadow-lg shadow-[#411548]/30">1</div>
-              <h3 className="font-bold text-lg text-gray-900 mb-2">Apply Online</h3>
-              <p className="text-sm text-gray-500 font-medium">Complete our secure application form and upload your CV.</p>
+              <div className="w-14 h-14 rounded-full bg-[#411548] text-white flex items-center justify-center font-serif font-black text-xl mb-6 shadow-lg shadow-[#411548]/20">1</div>
+              <h3 className="font-serif font-black text-lg text-[#411548] uppercase tracking-tight mb-2">Apply Online</h3>
+              <p className="text-sm text-gray-600 font-light leading-relaxed">Complete our secure application form and upload your CV.</p>
             </div>
             <div className="relative z-10 flex flex-col items-center">
-              <div className="w-14 h-14 rounded-full bg-[#C5A059] text-[#411548] flex items-center justify-center font-bold text-xl mb-6 shadow-lg shadow-[#C5A059]/30">2</div>
-              <h3 className="font-bold text-lg text-gray-900 mb-2">Credential Review</h3>
-              <p className="text-sm text-gray-500 font-medium">Verification of mortuary credentials, state license, and background.</p>
+              <div className="w-14 h-14 rounded-full bg-[#411548] text-white flex items-center justify-center font-serif font-black text-xl mb-6 shadow-lg shadow-[#411548]/20">2</div>
+              <h3 className="font-serif font-black text-lg text-[#411548] uppercase tracking-tight mb-2">Credential Review</h3>
+              <p className="text-sm text-gray-600 font-light leading-relaxed">Verification of mortuary credentials, state license, and background.</p>
             </div>
             <div className="relative z-10 flex flex-col items-center">
-              <div className="w-14 h-14 rounded-full bg-[#411548] text-[#C5A059] flex items-center justify-center font-bold text-xl mb-6 shadow-lg shadow-[#411548]/30">3</div>
-              <h3 className="font-bold text-lg text-gray-900 mb-2">Interview</h3>
-              <p className="text-sm text-gray-500 font-medium">In-person or virtual interview with the Middleton executive team.</p>
+              <div className="w-14 h-14 rounded-full bg-[#411548] text-white flex items-center justify-center font-serif font-black text-xl mb-6 shadow-lg shadow-[#411548]/20">3</div>
+              <h3 className="font-serif font-black text-lg text-[#411548] uppercase tracking-tight mb-2">Interview</h3>
+              <p className="text-sm text-gray-600 font-light leading-relaxed">In-person or virtual interview with the Middleton executive team.</p>
             </div>
             <div className="relative z-10 flex flex-col items-center">
-              <div className="w-14 h-14 rounded-full bg-[#C5A059] text-[#411548] flex items-center justify-center font-bold text-xl mb-6 shadow-lg shadow-[#C5A059]/30">4</div>
-              <h3 className="font-bold text-lg text-gray-900 mb-2">Offer & Onboarding</h3>
-              <p className="text-sm text-gray-500 font-medium">Welcome to the Middleton family with tailored orientation and support.</p>
+              <div className="w-14 h-14 rounded-full bg-[#411548] text-white flex items-center justify-center font-serif font-black text-xl mb-6 shadow-lg shadow-[#411548]/20">4</div>
+              <h3 className="font-serif font-black text-lg text-[#411548] uppercase tracking-tight mb-2">Offer &amp; Onboarding</h3>
+              <p className="text-sm text-gray-600 font-light leading-relaxed">Welcome to the Middleton family with tailored orientation and support.</p>
             </div>
           </div>
         </div>
@@ -231,13 +243,11 @@ export default function Careers() {
       <section className="max-w-7xl mx-auto px-6 lg:px-12 py-24">
         <div className="flex flex-col md:flex-row items-baseline justify-between mb-8 gap-6">
           <div>
-            <div className="inline-flex items-center gap-3 justify-start mb-4">
-              <span className="w-8 h-1 bg-[#C5A059] rounded-full"></span>
-              <span className="text-[#C5A059] font-black tracking-[0.2em] text-xs uppercase block">EXPLORE OPPORTUNITIES</span>
-              <span className="w-8 h-1 bg-[#C5A059] rounded-full"></span>
-            </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#411548] leading-tight">
-              CURRENTLY <span className="text-[#C5A059]">OPEN POSITIONS</span>
+            <span className="inline-flex items-center gap-4 text-xs font-bold tracking-[0.2em] uppercase text-[#411548] mb-4">
+              <span className="w-12 h-[2px] bg-[#411548]"></span> Explore Opportunities <span className="w-12 h-[2px] bg-[#411548]"></span>
+            </span>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-black text-[#411548] uppercase leading-[0.95] tracking-tight">
+              Currently <span className="text-black italic font-light lowercase">open positions</span>
             </h2>
           </div>
 
@@ -245,9 +255,9 @@ export default function Careers() {
           <div className="flex items-center bg-gray-100 p-1.5 rounded-2xl border border-gray-200">
             <button
               onClick={() => setViewMode('all')}
-              className={`px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
+              className={`px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
                 viewMode === 'all'
-                  ? 'bg-[#411548] text-[#C5A059] shadow-md'
+                  ? 'bg-[#411548] text-white shadow-md'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -256,9 +266,9 @@ export default function Careers() {
             </button>
             <button
               onClick={() => setViewMode('saved')}
-              className={`px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
+              className={`px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
                 viewMode === 'saved'
-                  ? 'bg-[#411548] text-[#C5A059] shadow-md'
+                  ? 'bg-[#411548] text-white shadow-md'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -318,11 +328,11 @@ export default function Careers() {
                   : 'There are currently no active job openings or vacancies available at Middleton Funeral Services. We invite you to join our Talent Community below to be notified as soon as new positions open!'}
             </p>
             {viewMode === 'saved' ? (
-              <button onClick={() => setViewMode('all')} className="inline-flex items-center gap-2 bg-[#411548] hover:bg-[#2A0B30] text-[#C5A059] font-bold py-3.5 px-8 rounded-xl transition-all shadow-md text-xs uppercase tracking-widest cursor-pointer">
+              <button onClick={() => setViewMode('all')} className="inline-flex items-center gap-2 bg-[#411548] hover:bg-black text-white font-black py-3.5 px-8 rounded-full transition-all shadow-md text-xs uppercase tracking-widest cursor-pointer">
                 View All Listed Jobs
               </button>
             ) : (
-              <a href="#talent-network" className="inline-flex items-center gap-2 bg-[#411548] hover:bg-[#2A0B30] text-[#C5A059] font-bold py-3.5 px-8 rounded-xl transition-all shadow-md text-xs uppercase tracking-widest">
+              <a href="#talent-network" className="inline-flex items-center gap-2 bg-[#411548] hover:bg-black text-white font-black py-3.5 px-8 rounded-full transition-all shadow-md text-xs uppercase tracking-widest">
                 Join Talent Community Below
               </a>
             )}
@@ -336,10 +346,10 @@ export default function Careers() {
                   <div>
                     <div className="flex items-start justify-between gap-4 mb-3">
                       <div>
-                        <span className="px-3 py-1 bg-amber-50 text-[#826507] text-[10px] font-mono font-black rounded-full border border-[#C5A059]/30 uppercase block w-fit mb-2">
+                        <span className="px-3 py-1 bg-[#411548]/10 text-[#411548] text-[10px] font-mono font-black rounded-full border border-[#411548]/20 uppercase block w-fit mb-2">
                           {job.refNumber}
                         </span>
-                        <h3 className="text-2xl font-bold text-gray-900 group-hover:text-[#411548] transition-colors">{job.title}</h3>
+                        <h3 className="text-2xl font-serif font-black text-gray-900 group-hover:text-[#411548] transition-colors uppercase tracking-tight">{job.title}</h3>
                       </div>
                       
                       <div className="flex items-center gap-2 shrink-0">
@@ -353,18 +363,18 @@ export default function Careers() {
                           title={isSaved ? "Remove from saved jobs" : "Save job post"}
                           className={`p-2.5 rounded-full transition-all border cursor-pointer ${
                             isSaved 
-                              ? 'bg-purple-100 border-[#C5A059] text-[#411548]' 
+                              ? 'bg-[#411548]/10 border-[#411548] text-[#411548]' 
                               : 'bg-gray-50 border-gray-200 text-gray-400 hover:text-[#411548] hover:bg-gray-100'
                           }`}
                         >
-                          {isSaved ? <BookmarkCheck className="w-5 h-5 fill-[#C5A059] text-[#C5A059]" /> : <Bookmark className="w-5 h-5" />}
+                          {isSaved ? <BookmarkCheck className="w-5 h-5 fill-[#411548] text-[#411548]" /> : <Bookmark className="w-5 h-5" />}
                         </button>
                       </div>
                     </div>
-                    <p className="text-xs font-bold text-[#C5A059] uppercase tracking-wider mb-4">
+                    <p className="text-xs font-bold text-[#411548] uppercase tracking-wider mb-4">
                       {job.employmentType} ({job.workArrangement}) • {job.department}
                     </p>
-                    <p className="text-gray-600 mb-8 leading-relaxed text-sm font-medium">
+                    <p className="text-gray-600 mb-8 leading-relaxed text-sm font-light">
                       {job.summary}
                     </p>
                   </div>
@@ -372,11 +382,11 @@ export default function Careers() {
                   <div className="space-y-4 pt-4 border-t border-gray-100 mt-auto">
                     <div className="grid grid-cols-2 gap-3 text-xs font-bold text-gray-700">
                       <div className="flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-[#C5A059]" />
+                        <MapPin className="w-4 h-4 text-[#411548]" />
                         <span>{job.location}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-[#C5A059]" />
+                        <Clock className="w-4 h-4 text-[#411548]" />
                         <span>Deadline: {job.deadline}</span>
                       </div>
                     </div>
@@ -384,10 +394,10 @@ export default function Careers() {
                     <div className="flex items-center gap-3 pt-2">
                       <button 
                         onClick={() => navigate(`/job-application?vacancyId=${job.id}`)} 
-                        className="flex-1 bg-[#411548] hover:bg-[#2A0B30] text-[#C5A059] px-6 py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-md text-center cursor-pointer flex items-center justify-center gap-2"
+                        className="flex-1 bg-[#411548] hover:bg-black text-white px-6 py-3.5 rounded-full font-black text-xs uppercase tracking-widest transition-all shadow-md text-center cursor-pointer flex items-center justify-center gap-2"
                       >
                         <span>Apply Online</span>
-                        <ArrowUpRight className="w-4 h-4 text-[#C5A059]" />
+                        <ArrowUpRight className="w-4 h-4 text-white" />
                       </button>
                     </div>
                   </div>
@@ -399,78 +409,76 @@ export default function Careers() {
       </section>
 
       {/* Benefits and Perks */}
-      <section className="bg-[#f5f2f6] py-20 px-6 lg:px-12">
+      <section className="bg-gray-50 py-24 px-6 lg:px-12 border-y border-gray-100">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-3 justify-center mb-4">
-              <span className="w-8 h-1 bg-[#C5A059] rounded-full"></span>
-              <span className="text-[#C5A059] font-black tracking-[0.2em] text-xs uppercase block">WHY MIDDLETON</span>
-              <span className="w-8 h-1 bg-[#C5A059] rounded-full"></span>
-            </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#411548] leading-tight mb-6">
-              YOUR <span className="text-[#C5A059]">CAREER,</span> OUR COMMITMENT
+            <span className="inline-flex items-center gap-4 text-xs font-bold tracking-[0.2em] uppercase text-[#411548] mb-4">
+              <span className="w-12 h-[2px] bg-[#411548]"></span> Why Middleton <span className="w-12 h-[2px] bg-[#411548]"></span>
+            </span>
+            <h2 className="text-4xl md:text-6xl font-serif font-black text-[#411548] uppercase leading-[0.95] tracking-tight mb-6">
+              Your Career, <span className="text-black italic font-light lowercase">our commitment</span>
             </h2>
           </div>
           <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="bg-white p-8 rounded-[2rem] shadow-xs text-center">
-              <div className="w-14 h-14 mx-auto rounded-full bg-[#faf5fc] flex items-center justify-center text-[#411548] mb-4">
+            <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100 text-center">
+              <div className="w-14 h-14 mx-auto rounded-full bg-[#411548]/5 flex items-center justify-center text-[#411548] mb-4">
                 <Heart className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg mb-2">Health & Wellness</h3>
-              <p className="text-sm text-gray-500">Comprehensive medical, dental, vision, and mental wellness coverage for you and your family.</p>
+              <h3 className="font-serif font-black text-lg text-[#411548] uppercase tracking-tight mb-2">Health &amp; Wellness</h3>
+              <p className="text-sm text-gray-600 font-light leading-relaxed">Comprehensive medical, dental, vision, and mental wellness coverage for you and your family.</p>
             </div>
-            <div className="bg-white p-8 rounded-[2rem] shadow-xs text-center">
-              <div className="w-14 h-14 mx-auto rounded-full bg-[#fcf5e2] flex items-center justify-center text-[#C5A059] mb-4">
+            <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100 text-center">
+              <div className="w-14 h-14 mx-auto rounded-full bg-[#411548]/5 flex items-center justify-center text-[#411548] mb-4">
                 <Sun className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg mb-2">Paid Time Off</h3>
-              <p className="text-sm text-gray-500">Generous PTO packages and personal rejuvenation days to support work-life balance.</p>
+              <h3 className="font-serif font-black text-lg text-[#411548] uppercase tracking-tight mb-2">Paid Time Off</h3>
+              <p className="text-sm text-gray-600 font-light leading-relaxed">Generous PTO packages and personal rejuvenation days to support work-life balance.</p>
             </div>
-            <div className="bg-white p-8 rounded-[2rem] shadow-xs text-center">
-              <div className="w-14 h-14 mx-auto rounded-full bg-[#faf5fc] flex items-center justify-center text-[#411548] mb-4">
+            <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100 text-center">
+              <div className="w-14 h-14 mx-auto rounded-full bg-[#411548]/5 flex items-center justify-center text-[#411548] mb-4">
                 <TrendingUp className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg mb-2">Licensure & CEUs</h3>
-              <p className="text-sm text-gray-500">Full sponsorship of continuing education, mortuary licensing renewals, and leadership seminars.</p>
+              <h3 className="font-serif font-black text-lg text-[#411548] uppercase tracking-tight mb-2">Licensure &amp; CEUs</h3>
+              <p className="text-sm text-gray-600 font-light leading-relaxed">Full sponsorship of continuing education, mortuary licensing renewals, and leadership seminars.</p>
             </div>
-            <div className="bg-white p-8 rounded-[2rem] shadow-xs text-center">
-              <div className="w-14 h-14 mx-auto rounded-full bg-gray-100 flex items-center justify-center text-gray-600 mb-4">
+            <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100 text-center">
+              <div className="w-14 h-14 mx-auto rounded-full bg-[#411548]/5 flex items-center justify-center text-[#411548] mb-4">
                 <Clock className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg mb-2">Predictable Rotation</h3>
-              <p className="text-sm text-gray-500">Equitable on-call scheduling and team rotation designed to prevent burnout in mortuary care.</p>
+              <h3 className="font-serif font-black text-lg text-[#411548] uppercase tracking-tight mb-2">Predictable Rotation</h3>
+              <p className="text-sm text-gray-600 font-light leading-relaxed">Equitable on-call scheduling and team rotation designed to prevent burnout in mortuary care.</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* FAQ Section */}
-      <section className="max-w-4xl mx-auto px-6 py-20">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-3 justify-center mb-4">
-            <span className="w-8 h-1 bg-[#C5A059] rounded-full"></span>
-            <span className="text-[#C5A059] font-black tracking-[0.2em] text-xs uppercase block">QUESTIONS & ANSWERS</span>
-            <span className="w-8 h-1 bg-[#C5A059] rounded-full"></span>
-          </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#411548] leading-tight mb-6">
-            FREQUENTLY ASKED <span className="text-[#C5A059]">QUESTIONS</span>
+      <section className="max-w-4xl mx-auto px-6 py-24">
+        <div className="text-center mb-12">
+          <span className="inline-flex items-center gap-4 text-xs font-bold tracking-[0.2em] uppercase text-[#411548] mb-4">
+            <span className="w-12 h-[2px] bg-[#411548]"></span> Questions &amp; Answers <span className="w-12 h-[2px] bg-[#411548]"></span>
+          </span>
+          <h2 className="text-4xl md:text-6xl font-serif font-black text-[#411548] uppercase leading-[0.95] tracking-tight mb-6">
+            Frequently Asked <span className="text-black italic font-light lowercase">questions</span>
           </h2>
         </div>
         <div className="space-y-4">
           {FAQS.map((faq, index) => (
             <div 
               key={index} 
-              className={`border rounded-2xl overflow-hidden transition-colors ${openFaq === index ? 'border-[#411548] bg-[#411548]/5' : 'border-gray-200 bg-white hover:border-gray-300'}`}
+              className={`border rounded-[2rem] overflow-hidden transition-colors shadow-sm ${openFaq === index ? 'border-[#411548] bg-[#411548]/5' : 'border-gray-100 bg-white hover:border-gray-200'}`}
             >
               <button 
-                className="w-full px-6 py-5 text-left flex items-center justify-between font-bold text-gray-900 cursor-pointer"
+                className="w-full px-8 py-6 text-left flex items-center justify-between gap-4 font-black text-[#411548] uppercase tracking-tight text-sm md:text-base cursor-pointer"
                 onClick={() => setOpenFaq(openFaq === index ? null : index)}
               >
-                {faq.q}
-                {openFaq === index ? <ChevronUp className="w-5 h-5 text-[#411548]" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
+                <span>{faq.q}</span>
+                <span className="w-9 h-9 rounded-full bg-[#411548] text-white flex items-center justify-center shrink-0">
+                  {openFaq === index ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </span>
               </button>
               {openFaq === index && (
-                <div className="px-6 pb-5 text-gray-600 leading-relaxed text-sm">
+                <div className="px-8 pb-6 text-gray-600 font-light leading-relaxed text-sm">
                   {faq.a}
                 </div>
               )}
@@ -481,13 +489,17 @@ export default function Careers() {
 
       {/* Talent Community CTA */}
       <section id="talent-network" className="bg-[#411548] text-white py-24 px-6 text-center rounded-t-[3rem] relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#C5A059] opacity-15 rounded-full blur-[100px] pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-black opacity-30 rounded-full blur-[80px] pointer-events-none"></div>
+        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-white/5 rounded-full blur-[100px] pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-black/30 rounded-full blur-[80px] pointer-events-none"></div>
         
         <div className="relative z-10">
-          <p className="text-[#C5A059] font-bold tracking-widest uppercase text-sm mb-4">Stay Connected</p>
-          <h2 className="text-4xl lg:text-5xl font-black mb-6 tracking-tight text-white uppercase">NOT READY TO <span className="text-[#C5A059]">APPLY</span> TODAY?</h2>
-          <p className="text-[#C5A059] text-lg mb-10 max-w-xl mx-auto font-medium">
+          <span className="inline-flex items-center gap-4 text-xs font-bold tracking-[0.2em] uppercase text-white/70 mb-4">
+            <span className="w-12 h-[1px] bg-white/40"></span> Stay Connected <span className="w-12 h-[1px] bg-white/40"></span>
+          </span>
+          <h2 className="text-3xl md:text-5xl font-serif font-black mb-6 tracking-tight text-white uppercase">
+            Not Ready To <span className="text-white italic font-light lowercase">apply</span> Today?
+          </h2>
+          <p className="text-white/80 text-sm md:text-base mb-10 max-w-xl mx-auto font-light leading-relaxed">
             Join our Middleton Talent Community to stay informed on future vacancies, continuing mortuary education events, and company updates.
           </p>
           <div className="bg-white p-8 md:p-12 rounded-[3rem] max-w-lg mx-auto shadow-2xl relative">

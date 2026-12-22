@@ -12,14 +12,36 @@ export default function ObituaryDetails() {
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
 
-  const obituary = useMemo(() => {
-    const found = OBITUARIES_DATA.find(item => item.id === id || String(item.id) === String(id));
-    if (found) return found;
-    if (id === '1') return OBITUARIES_DATA[0];
-    if (id === '2') return OBITUARIES_DATA[1];
-    if (id === '3') return OBITUARIES_DATA[2];
-    return OBITUARIES_DATA[0];
+  const { obituary, obituaryNumber } = useMemo(() => {
+    const numericId = Number(id);
+    let idx = OBITUARIES_DATA.findIndex(item => item.id === id || String(item.id) === String(id));
+    if (idx === -1 && !Number.isNaN(numericId) && numericId >= 1 && numericId <= OBITUARIES_DATA.length) {
+      idx = numericId - 1;
+    }
+    if (idx === -1) idx = 0;
+    return { obituary: OBITUARIES_DATA[idx], obituaryNumber: idx + 1 };
   }, [id]);
+
+  const displayName = `Obituary ${obituaryNumber}`;
+  const displayDates = 'DD/MM/YYYY - DD/MM/YYYY';
+  const displayBio = `Placeholder biography text for ${displayName}. This space is reserved for the full life story, personal milestones, cherished memories, and family tribute details.\n\nAdditional placeholder paragraph space for extended obituary text, hobbies, accomplishments, and surviving family mentions.`;
+  const displayResidence = 'Residence Placeholder';
+  const displayService = {
+    locationName: 'Service Location Placeholder',
+    visitationDate: 'Visitation Date Placeholder',
+    visitationTime: 'Time Placeholder',
+    serviceDate: 'Service Date Placeholder',
+    serviceTime: 'Time Placeholder',
+    address: 'Service Address Placeholder',
+    finalDisposition: 'Final Disposition Placeholder',
+    site: 'Location / Site Placeholder',
+  };
+  const displayCreator = {
+    name: 'Family Contact Placeholder',
+    relationship: 'Relationship Placeholder',
+    memberSince: 'YYYY',
+  };
+  const placeholderPhotosCount = obituary?.otherPhotos?.length || 6;
 
   useEffect(() => {
     setIsLoading(true);
@@ -49,13 +71,32 @@ export default function ObituaryDetails() {
     window.print();
   };
 
-  const [condolences, setCondolences] = useState(() => obituary.condolences || []);
+  const buildPlaceholderCondolences = () => [
+    {
+      name: 'Guest Name Placeholder 1',
+      message: `Placeholder condolence message for ${displayName}. This space is reserved for words of comfort and shared memories.`,
+      date: 'Date Placeholder',
+      timestamp: 3,
+    },
+    {
+      name: 'Guest Name Placeholder 2',
+      message: `Placeholder condolence message for ${displayName}. Friends and family messages will appear here.`,
+      date: 'Date Placeholder',
+      timestamp: 2,
+    },
+    {
+      name: 'Guest Name Placeholder 3',
+      message: `Placeholder condolence message for ${displayName}. Reserved tribute space.`,
+      date: 'Date Placeholder',
+      timestamp: 1,
+    },
+  ];
+
+  const [condolences, setCondolences] = useState(() => buildPlaceholderCondolences());
 
   useEffect(() => {
-    if (obituary?.condolences) {
-      setCondolences(obituary.condolences);
-    }
-  }, [obituary]);
+    setCondolences(buildPlaceholderCondolences());
+  }, [obituaryNumber]);
 
   const sortedCondolences = useMemo(() => {
     return [...condolences].sort((a, b) => b.timestamp - a.timestamp);
@@ -114,19 +155,19 @@ export default function ObituaryDetails() {
           </div>
 
           <div className="flex flex-col md:flex-row items-center gap-8">
-            <div className="w-40 h-40 rounded-full border-4 border-white overflow-hidden shrink-0 shadow-lg">
-              <img src={obituary.img} alt={obituary.name} className="w-full h-full object-cover" />
+            <div className="w-40 h-40 rounded-full border-4 border-dashed border-white/50 bg-white/10 flex flex-col items-center justify-center text-white/80 shrink-0 shadow-lg px-4 text-center">
+              <span className="text-[11px] font-bold uppercase tracking-widest leading-tight">Image Placeholder</span>
             </div>
             <div className="text-white text-center md:text-left">
-              <h1 className="text-5xl md:text-6xl font-script font-medium mb-1 drop-shadow-md text-white">{obituary.name}</h1>
+              <h1 className="text-5xl md:text-6xl font-serif font-bold mb-2 drop-shadow-md text-white">{displayName}</h1>
               <p className="text-white/90 mb-6 font-medium tracking-wide text-base">
-                {obituary.years || obituary.dates}
+                {displayDates}
               </p>
-              <div className="flex justify-center md:justify-start gap-4">
-                <Link to={`/flowers?deceased=${encodeURIComponent(obituary.name)}&address=${encodeURIComponent(obituary.service.address)}`} className="bg-black hover:bg-[#411548] text-white px-5 py-2.5 rounded text-sm font-bold flex items-center gap-2 shadow-sm transition-colors">
+              <div className="flex flex-wrap justify-center md:justify-start gap-4">
+                <Link to={`/flowers?deceased=${encodeURIComponent(displayName)}&address=${encodeURIComponent(displayService.address)}`} className="bg-black hover:bg-[#411548] text-white px-5 py-2.5 rounded text-sm font-bold flex items-center gap-2 shadow-sm transition-colors">
                    <CustomIcon size={16} variant="white"/> Send Flowers
                 </Link>
-                <Link to={`/shop?deceased=${encodeURIComponent(obituary.name)}&address=${encodeURIComponent(obituary.service.address)}`} className="bg-white text-[#411548] px-5 py-2.5 rounded text-sm font-bold flex items-center gap-2 shadow-sm hover:bg-gray-100 transition-colors">
+                <Link to={`/shop?deceased=${encodeURIComponent(displayName)}&address=${encodeURIComponent(displayService.address)}`} className="bg-white text-[#411548] px-5 py-2.5 rounded text-sm font-bold flex items-center gap-2 shadow-sm hover:bg-gray-100 transition-colors">
                    <CustomIcon size={16}/> Shop Gifts
                 </Link>
                 <button onClick={handlePrint} className="bg-transparent hover:bg-white/10 border border-white/60 text-white px-5 py-2.5 rounded text-sm font-bold flex items-center gap-2 transition-colors">
@@ -191,7 +232,7 @@ export default function ObituaryDetails() {
                 <Facebook size={14}/>
               </a>
               <a
-                href={`https://x.com/intent/post?text=${encodeURIComponent(`In Loving Memory of ${obituary.name} (${obituary.years}) - Middleton Funeral Services`)}&url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`}
+                href={`https://x.com/intent/post?text=${encodeURIComponent(`In Loving Memory of ${displayName} (${displayDates}) - Middleton Funeral Services`)}&url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Share on X"
@@ -209,7 +250,7 @@ export default function ObituaryDetails() {
                 <Linkedin size={14}/>
               </a>
               <a
-                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`In Loving Memory of ${obituary.name}: ${typeof window !== 'undefined' ? window.location.href : ''}`)}`}
+                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`In Loving Memory of ${displayName}: ${typeof window !== 'undefined' ? window.location.href : ''}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Share on WhatsApp"
@@ -230,10 +271,10 @@ export default function ObituaryDetails() {
            {activeTab === 'obituary' && (
              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 print:shadow-none print:border-none print:p-0">
                <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                 About {obituary.name}
+                 About {displayName}
                </h2>
-               <p className="text-gray-600 leading-relaxed text-[15px] whitespace-pre-line font-light">
-                 {obituary.bio}
+               <p className="text-gray-400 italic leading-relaxed text-[15px] whitespace-pre-line font-light">
+                 {displayBio}
                </p>
              </div>
            )}
@@ -253,7 +294,7 @@ export default function ObituaryDetails() {
                    </div>
                    <div>
                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#411548]/60 block mb-0.5">Residence</span>
-                     <p className="text-gray-900 font-bold text-base">{obituary.residence}</p>
+                     <p className="text-gray-400 italic font-bold text-base">{displayResidence}</p>
                    </div>
                  </div>
 
@@ -264,8 +305,8 @@ export default function ObituaryDetails() {
                        <Clock size={16} />
                        <span className="text-xs font-black uppercase tracking-wider">Visitation Schedule</span>
                      </div>
-                     <p className="text-gray-900 font-bold text-lg">{obituary.service.visitationDate}</p>
-                     <p className="text-[#411548] font-bold text-sm bg-white inline-block px-3 py-1 rounded-md border border-gray-200">{obituary.service.visitationTime}</p>
+                     <p className="text-gray-400 italic font-bold text-lg">{displayService.visitationDate}</p>
+                     <p className="text-[#411548] font-bold text-sm bg-white inline-block px-3 py-1 rounded-md border border-gray-200">{displayService.visitationTime}</p>
                    </div>
 
                    {/* Memorial / Funeral Service */}
@@ -274,8 +315,8 @@ export default function ObituaryDetails() {
                        <Calendar size={16} />
                        <span className="text-xs font-black uppercase tracking-wider">Service Schedule</span>
                      </div>
-                     <p className="text-gray-900 font-bold text-lg">{obituary.service.serviceDate}</p>
-                     <p className="text-[#411548] font-bold text-sm bg-white inline-block px-3 py-1 rounded-md border border-gray-200">{obituary.service.serviceTime}</p>
+                     <p className="text-gray-400 italic font-bold text-lg">{displayService.serviceDate}</p>
+                     <p className="text-[#411548] font-bold text-sm bg-white inline-block px-3 py-1 rounded-md border border-gray-200">{displayService.serviceTime}</p>
                    </div>
                  </div>
 
@@ -285,19 +326,19 @@ export default function ObituaryDetails() {
                      <MapPin size={16} />
                      <span className="text-xs font-black uppercase tracking-wider">Service Location</span>
                    </div>
-                   <p className="text-gray-900 font-bold text-lg">{obituary.service.locationName}</p>
-                   <p className="text-gray-600 text-sm">{obituary.service.address}</p>
+                   <p className="text-gray-400 italic font-bold text-lg">{displayService.locationName}</p>
+                   <p className="text-gray-400 italic text-sm">{displayService.address}</p>
                  </div>
 
                  {/* Final Disposition & Site */}
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                    <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#411548]/60 block mb-1">Final Disposition</span>
-                     <p className="text-gray-900 font-bold text-sm">{obituary.service.finalDisposition}</p>
+                     <p className="text-gray-400 italic font-bold text-sm">{displayService.finalDisposition}</p>
                    </div>
                    <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#411548]/60 block mb-1">Location / Site</span>
-                     <p className="text-gray-900 font-bold text-sm leading-snug">{obituary.service.site}</p>
+                     <p className="text-gray-400 italic font-bold text-sm leading-snug">{displayService.site}</p>
                    </div>
                  </div>
 
@@ -355,8 +396,8 @@ export default function ObituaryDetails() {
              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 print:hidden">
                 <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pb-8 border-b border-gray-100 mb-8">
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900">Photographs ({obituary.otherPhotos.length + uploadedPhotos.length})</h3>
-                    <p className="text-gray-500 text-sm">Cherished moments and family memories of {obituary.name}.</p>
+                    <h3 className="text-xl font-bold text-gray-900">Photographs ({placeholderPhotosCount + uploadedPhotos.length})</h3>
+                    <p className="text-gray-400 italic text-sm">Placeholder photo gallery reserved for {displayName}.</p>
                   </div>
                   <div className="shrink-0">
                     <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handlePhotoUpload} />
@@ -368,18 +409,9 @@ export default function ObituaryDetails() {
 
                 {/* Combined Photos Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                  {obituary.otherPhotos.map((photoUrl, i) => (
-                    <div key={`official-${i}`} className="aspect-square bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 shadow-md relative group">
-                      <img 
-                        src={photoUrl} 
-                        alt={`${obituary.name} memorial photo ${i + 1}`} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                      />
-                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                        <span className="text-white text-xs font-bold bg-black/60 px-3 py-1 rounded-full backdrop-blur-sm">
-                          Memory #{i + 1}
-                        </span>
-                      </div>
+                  {Array.from({ length: placeholderPhotosCount }).map((_, i) => (
+                    <div key={`placeholder-${i}`} className="aspect-square bg-gray-50 rounded-2xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 p-4 text-center">
+                      <span className="text-[11px] font-bold uppercase tracking-widest leading-tight">Photo Placeholder {i + 1}</span>
                     </div>
                   ))}
 
@@ -399,27 +431,27 @@ export default function ObituaryDetails() {
              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 print:hidden">
                 <h2 className="text-xl font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4 text-center">Memorial Flowers</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Flower Product Card */}
-                  <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm group">
-                    <div className="h-48 bg-gray-50 relative overflow-hidden">
-                      <img src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=400&q=80" alt="White Roses" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  {/* Flower Product Placeholder Card 1 */}
+                  <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
+                    <div className="h-48 bg-gray-50 border-b-2 border-dashed border-gray-200 flex items-center justify-center text-gray-400 px-4 text-center">
+                      <span className="text-[10px] font-bold uppercase tracking-widest">Image Placeholder</span>
                     </div>
                     <div className="p-4 text-center">
-                      <h3 className="font-bold text-gray-900">Elegant White Roses</h3>
-                      <p className="text-black font-bold mt-2">$55.00</p>
+                      <h3 className="font-bold text-gray-400 italic">Floral Arrangement Placeholder 1</h3>
+                      <p className="text-gray-400 font-bold mt-2">$0.00</p>
                       <Link to="/flowers" className="mt-4 block w-full bg-[#f4e6f4] text-[#411548] py-2 rounded font-bold text-sm hover:bg-[#411548] hover:text-white transition-colors">
                         Purchase
                       </Link>
                     </div>
                   </div>
-                  {/* Flower Product Card 2 */}
-                  <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm group">
-                    <div className="h-48 bg-gray-50 relative overflow-hidden">
-                      <img src="https://images.unsplash.com/photo-1542385151-efd850a1bf6f?auto=format&fit=crop&w=400&q=80" alt="Lily Arrangement" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  {/* Flower Product Placeholder Card 2 */}
+                  <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
+                    <div className="h-48 bg-gray-50 border-b-2 border-dashed border-gray-200 flex items-center justify-center text-gray-400 px-4 text-center">
+                      <span className="text-[10px] font-bold uppercase tracking-widest">Image Placeholder</span>
                     </div>
                     <div className="p-4 text-center">
-                      <h3 className="font-bold text-gray-900">Peaceful Lily Arrangement</h3>
-                      <p className="text-black font-bold mt-2">$75.00</p>
+                      <h3 className="font-bold text-gray-400 italic">Floral Arrangement Placeholder 2</h3>
+                      <p className="text-gray-400 font-bold mt-2">$0.00</p>
                       <Link to="/flowers" className="mt-4 block w-full bg-[#f4e6f4] text-[#411548] py-2 rounded font-bold text-sm hover:bg-[#411548] hover:text-white transition-colors">
                         Purchase
                       </Link>
@@ -436,27 +468,27 @@ export default function ObituaryDetails() {
              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 print:hidden">
                 <h2 className="text-xl font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4 text-center">Memorial Keepsakes</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Shop Product Card */}
-                  <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm group">
-                    <div className="h-48 bg-gray-50 relative overflow-hidden">
-                      <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=400&q=80" alt="Urn" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  {/* Shop Product Placeholder Card 1 */}
+                  <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
+                    <div className="h-48 bg-gray-50 border-b-2 border-dashed border-gray-200 flex items-center justify-center text-gray-400 px-4 text-center">
+                      <span className="text-[10px] font-bold uppercase tracking-widest">Image Placeholder</span>
                     </div>
                     <div className="p-4 text-center">
-                      <h3 className="font-bold text-gray-900">Biodegradable Earth Urn</h3>
-                      <p className="text-black font-bold mt-2">$120.00</p>
+                      <h3 className="font-bold text-gray-400 italic">Memorial Keepsake Placeholder 1</h3>
+                      <p className="text-gray-400 font-bold mt-2">$0.00</p>
                       <Link to="/shop" className="mt-4 block w-full bg-[#f4e6f4] text-[#411548] py-2 rounded font-bold text-sm hover:bg-[#411548] hover:text-white transition-colors">
                         Purchase
                       </Link>
                     </div>
                   </div>
-                  {/* Shop Product Card 2 */}
-                  <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm group">
-                    <div className="h-48 bg-gray-50 relative overflow-hidden">
-                      <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=400&q=80" alt="Locket" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  {/* Shop Product Placeholder Card 2 */}
+                  <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
+                    <div className="h-48 bg-gray-50 border-b-2 border-dashed border-gray-200 flex items-center justify-center text-gray-400 px-4 text-center">
+                      <span className="text-[10px] font-bold uppercase tracking-widest">Image Placeholder</span>
                     </div>
                     <div className="p-4 text-center">
-                      <h3 className="font-bold text-gray-900">Silver Ash Locket</h3>
-                      <p className="text-black font-bold mt-2">$155.00</p>
+                      <h3 className="font-bold text-gray-400 italic">Memorial Keepsake Placeholder 2</h3>
+                      <p className="text-gray-400 font-bold mt-2">$0.00</p>
                       <Link to="/shop" className="mt-4 block w-full bg-[#f4e6f4] text-[#411548] py-2 rounded font-bold text-sm hover:bg-[#411548] hover:text-white transition-colors">
                         Purchase
                       </Link>
@@ -479,13 +511,13 @@ export default function ObituaryDetails() {
              {/* Decorative faint flower */}
              <CustomIcon size={120} className="absolute -top-10 -right-10 opacity-10 rotate-12 pointer-events-none" />
 
-             <div className="w-24 h-24 rounded-full overflow-hidden mb-5 border-2 border-white shadow-md relative z-10">
-                <img src={obituary.creator.img} alt={obituary.creator.name} className="w-full h-full object-cover" />
+             <div className="w-24 h-24 rounded-full mb-5 border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm relative z-10 px-2 text-center">
+                <span className="text-[9px] font-bold uppercase tracking-widest leading-tight">Image Placeholder</span>
              </div>
              
-             <h3 className="font-bold text-xl text-gray-900 mb-1 relative z-10">{obituary.creator.name}</h3>
-             <p className="text-xs font-semibold text-[#411548] mb-1 relative z-10">{obituary.creator.relationship}</p>
-             <p className="text-xs text-gray-500 mb-6 relative z-10">Member Since : {obituary.creator.memberSince}</p>
+             <h3 className="font-bold text-lg text-gray-400 italic mb-1 relative z-10">{displayCreator.name}</h3>
+             <p className="text-xs font-semibold text-[#411548] mb-1 relative z-10">{displayCreator.relationship}</p>
+             <p className="text-xs text-gray-400 mb-6 relative z-10">Member Since : {displayCreator.memberSince}</p>
              
              <Link to="/obituaries" className="w-full bg-[#f0eaf2] text-[#411548] hover:bg-[#e4d5e8] py-3 rounded-xl font-bold text-sm transition-colors relative z-10 text-center block">
                 View all Obituaries &rarr;
@@ -580,11 +612,11 @@ export default function ObituaryDetails() {
             <div className="bg-[#411548] text-white p-6 flex justify-between items-start shrink-0">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <MapPin size={18} className="text-purple-300" />
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-purple-200">Service Location Map</span>
+                  <MapPin size={18} className="text-white/80" />
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/80">Service Location Map</span>
                 </div>
-                <h3 className="font-serif font-black text-xl text-white uppercase tracking-tight">{obituary.service.locationName}</h3>
-                <p className="text-xs text-white/80 font-medium">{obituary.service.address}</p>
+                <h3 className="font-serif font-black text-xl text-white uppercase tracking-tight">{displayService.locationName}</h3>
+                <p className="text-xs text-white/80 font-medium">{displayService.address}</p>
               </div>
               <button 
                 onClick={() => setIsMapModalOpen(false)}
@@ -595,41 +627,27 @@ export default function ObituaryDetails() {
               </button>
             </div>
 
-            {/* Map Frame */}
-            <div className="w-full h-[400px] bg-gray-100 relative">
-              <iframe 
-                title="Service Location Google Map"
-                width="100%" 
-                height="100%" 
-                frameBorder="0" 
-                scrolling="no" 
-                marginHeight={0} 
-                marginWidth={0} 
-                src={`https://maps.google.com/maps?q=${obituary.service.mapCoordinates.lat},${obituary.service.mapCoordinates.lng}&hl=en&z=15&output=embed`}
-                className="w-full h-full border-0"
-              ></iframe>
+            {/* Map Placeholder Frame */}
+            <div className="w-full h-[360px] bg-gray-50 border-y-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+              <MapPin size={32} className="text-gray-300 mb-3" />
+              <span className="text-xs font-bold uppercase tracking-widest mb-1">Map Placeholder</span>
+              <p className="text-sm font-light max-w-sm">
+                This space is reserved for the interactive service location map and directions.
+              </p>
             </div>
 
             {/* Modal Footer */}
             <div className="p-5 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0">
-              <div className="text-xs text-gray-500 font-medium">
-                Pinned at <span className="font-bold text-gray-800">{obituary.service.locationName}</span>
+              <div className="text-xs text-gray-400 italic font-medium">
+                Pinned at <span className="font-bold text-gray-500">{displayService.locationName}</span>
               </div>
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <button 
                   onClick={() => setIsMapModalOpen(false)}
-                  className="px-6 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold uppercase tracking-wider hover:bg-gray-100 transition-colors"
+                  className="bg-[#411548] text-white px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-black transition-all shadow-md"
                 >
                   Close
                 </button>
-                <a 
-                  href={obituary.service.googleMapsUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="bg-[#411548] text-white px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-black transition-all flex items-center justify-center gap-2 shadow-md flex-1 sm:flex-initial"
-                >
-                  Open in Google Maps <ArrowRight size={14} />
-                </a>
               </div>
             </div>
           </div>
