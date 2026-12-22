@@ -52,7 +52,14 @@ export default function Obituaries() {
     setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
   };
 
-  const obituaries = OBITUARIES_DATA;
+  const obituaries = OBITUARIES_DATA.map((person, index) => ({
+    ...person,
+    displayNumber: index + 1,
+    displayName: `Obituary ${index + 1}`,
+    displayDates: 'DD/MM/YYYY - DD/MM/YYYY',
+    displayAbstract: `Placeholder text for Obituary ${index + 1}. This space is reserved for the obituary summary, life story excerpt, and memorial tribute details.`,
+    displayLocation: 'Location Placeholder'
+  }));
 
   const toggleCategory = (cat: string) => {
     setSelectedCategories(prev => 
@@ -61,16 +68,20 @@ export default function Obituaries() {
   };
 
   const filteredObituaries = obituaries.filter(person => {
-    const matchesSearch = person.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                         person.location.toLowerCase().includes(searchQuery.toLowerCase());
+    const query = searchQuery.toLowerCase();
+    const matchesSearch =
+      !query ||
+      person.displayName.toLowerCase().includes(query) ||
+      person.displayAbstract.toLowerCase().includes(query) ||
+      person.displayLocation.toLowerCase().includes(query);
     const matchesLocation = selectedLocations.length === 0 || selectedLocations.some(loc => person.location.toLowerCase().includes(loc.toLowerCase()));
     
     const matchesCategory = selectedCategories.length === 0 || (person.category && selectedCategories.some(cat => person.category?.toLowerCase() === cat.toLowerCase()));
     
     // Simple date filtering (expecting person.dates like 'DD/MM/YYYY - DD/MM/YYYY')
     const datesArr = person.dates.split(' - ');
-    const pBorn = datesArr[0].split('/').reverse().join('-'); // YYYY-MM-DD
-    const pDied = datesArr[1].split('/').reverse().join('-'); // YYYY-MM-DD
+    const pBorn = datesArr[0]?.split('/').reverse().join('-') || ''; // YYYY-MM-DD
+    const pDied = datesArr[1]?.split('/').reverse().join('-') || ''; // YYYY-MM-DD
 
     const matchesBorn = !bornDate || pBorn >= bornDate;
     const matchesDied = !diedDate || pDied <= diedDate;
@@ -279,24 +290,24 @@ export default function Obituaries() {
                        <span className="text-[14px] leading-none mb-0.5">★</span> FEATURED
                      </span>
                   )}
-                  <div className="w-32 h-32 rounded-full mb-6 overflow-hidden relative flex-shrink-0">
-                    <img src={person.img} alt={person.name} className="w-full h-full object-cover rounded-full" />
-                    <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-full flex justify-center pointer-events-none">
-                      <CustomIcon size={48} />
-                    </div>
+                  <div className="w-32 h-32 rounded-full mb-6 bg-gray-50 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 shrink-0 px-2">
+                    <span className="text-[10px] font-bold uppercase tracking-widest leading-tight">Image Placeholder</span>
                   </div>
                   
                   <span className="bg-[#f0eaf2] text-[#411548] text-[11px] font-bold px-3 py-1.5 rounded mb-4 inline-block">
-                    {person.dates}
+                    {person.displayDates}
                   </span>
-                  <h3 className="font-script text-3xl font-medium text-[#411548] mb-2">{person.name}</h3>
+                  <h3 className="font-serif text-2xl font-bold text-[#411548] mb-2">{person.displayName}</h3>
+                  <p className="text-gray-400 text-xs mb-2 max-w-[220px] leading-relaxed line-clamp-2">
+                    Placeholder text space
+                  </p>
                   
                   <div className="flex gap-2 relative z-30 mt-4">
-                    <Link to={`/flowers?deceased=${encodeURIComponent(person.name)}`} className="bg-white border border-[#411548] text-[#411548] px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-[#411548] hover:text-white transition-all">Send Flowers</Link>
+                    <Link to={`/flowers?deceased=${encodeURIComponent(person.displayName)}`} className="bg-white border border-[#411548] text-[#411548] px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-[#411548] hover:text-white transition-all">Send Flowers</Link>
                     <Link to="/shop" className="bg-white border border-gray-200 text-[#411548] px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-gray-50 transition-all">Shop Gifts</Link>
                   </div>
 
-                  <Link to={`/obituaries/${person.id}`} className="absolute inset-0 z-20"></Link>
+                  <Link to={`/obituaries/${person.id}`} className="absolute inset-0 z-20" aria-label={`View ${person.displayName}`}></Link>
                 </div>
               ))}
             </div>
@@ -305,37 +316,34 @@ export default function Obituaries() {
               {filteredObituaries.map((person) => (
                 <div key={person.id} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col sm:flex-row gap-6 relative group overflow-hidden">
                   
-                  {/* Left: Image */}
-                  <div className="flex flex-col items-center shrink-0 relative">
+                  {/* Left: Image Placeholder */}
+                  <div className="flex flex-col items-center justify-center shrink-0 relative">
                     {person.featured && (
                        <span className="absolute -top-3 -left-8 bg-[#411548] text-white text-[9px] font-bold px-2 py-1 uppercase tracking-wider rounded-r-sm z-10 flex items-center gap-1 shadow-sm opacity-90">
                          <span className="text-[12px] leading-none mb-0.5">★</span> FEATURED
                        </span>
                     )}
-                    <div className="w-32 h-32 rounded-full overflow-hidden relative mb-2">
-                       <img src={person.img} alt={person.name} className="w-full h-full object-cover rounded-full" />
+                    <div className="w-32 h-32 rounded-full bg-gray-50 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 px-2 text-center">
+                      <span className="text-[10px] font-bold uppercase tracking-widest leading-tight">Image Placeholder</span>
                     </div>
-                     <div className="absolute -bottom-1 pointer-events-none">
-                        <CustomIcon size={56} />
-                     </div>
                   </div>
 
                   {/* Middle: Details */}
                   <div className="flex-1 flex flex-col justify-center">
-                    <h3 className="font-script text-4xl text-[#411548] mb-2 font-medium">{person.name}</h3>
+                    <h3 className="font-serif text-3xl text-[#411548] mb-2 font-bold">{person.displayName}</h3>
                     <div className="mb-3">
                        <span className="bg-[#f0eaf2] text-[#411548] text-[10px] font-bold px-2 py-1 uppercase rounded tracking-wider">
-                         {person.dates}
+                         {person.displayDates}
                        </span>
                     </div>
-                    <p className="text-gray-500 text-sm mb-4 leading-relaxed line-clamp-2">
-                      {person.abstract}
+                    <p className="text-gray-400 text-sm mb-4 leading-relaxed line-clamp-2 italic">
+                      {person.displayAbstract}
                     </p>
-                    <div className="flex gap-4">
+                    <div className="flex flex-wrap gap-4">
                       <Link to={`/obituaries/${person.id}`} className="inline-block bg-[#411548] text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm hover:bg-[#300f35] transition-colors relative z-20">
                         View Obituary
                       </Link>
-                      <Link to={`/flowers?deceased=${encodeURIComponent(person.name)}`} className="inline-block bg-white border border-[#411548] text-[#411548] px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm hover:bg-[#411548] hover:text-white transition-colors relative z-20">
+                      <Link to={`/flowers?deceased=${encodeURIComponent(person.displayName)}`} className="inline-block bg-white border border-[#411548] text-[#411548] px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm hover:bg-[#411548] hover:text-white transition-colors relative z-20">
                         Send Flowers
                       </Link>
                       <Link to="/shop" className="inline-block bg-white border border-gray-200 text-gray-600 px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm hover:bg-gray-50 transition-colors relative z-20">
@@ -344,18 +352,17 @@ export default function Obituaries() {
                     </div>
                   </div>
 
-                  {/* Right: Location & Icon */}
+                  {/* Right: Location Placeholder */}
                   <div className="w-full sm:w-48 shrink-0 flex flex-col items-end justify-between border-t sm:border-t-0 sm:border-l border-gray-100 pt-4 sm:pt-0 sm:pl-6 relative">
-                    <CustomIcon size={40} className="absolute top-0 right-0 group-hover:scale-110 transition-transform origin-top-right rotate-12" />
                     <div className="mt-auto">
-                      <p className="flex items-center gap-1.5 text-sm font-medium text-gray-600 justify-end text-right">
-                        <CustomIcon size={16} />
-                        {person.location}
+                      <p className="flex items-center gap-1.5 text-sm font-medium text-gray-400 italic justify-end text-right">
+                        <MapPin size={15} className="text-gray-300 shrink-0" />
+                        {person.displayLocation}
                       </p>
                     </div>
                   </div>
                   
-                  <Link to={`/obituaries/${person.id}`} className="absolute inset-0 z-0"></Link>
+                  <Link to={`/obituaries/${person.id}`} className="absolute inset-0 z-0" aria-label={`View ${person.displayName}`}></Link>
                   <Link to={`/submit-obituary`} className="relative z-10 hidden"></Link>
                 </div>
               ))}
