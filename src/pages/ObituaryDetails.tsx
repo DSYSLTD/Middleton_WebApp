@@ -1,47 +1,102 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Facebook, Twitter, Linkedin, Instagram, Calendar, MapPin, ArrowRight, ArrowLeft, Clock, Building, Compass } from 'lucide-react';
 import TikTokIcon from '../components/TikTokIcon';
 import CustomIcon from '../components/CustomIcon';
 import { ObituaryDetailSkeleton } from '../components/Skeleton';
 import { useAuth } from '../context/AuthContext';
-import { OBITUARIES_DATA } from '../data/obituariesData';
+import {
+  OBITUARIES_DATA,
+  isPlaceholderObituary,
+  getObituarySlotNumber,
+  getObituarySlug,
+  getObituaryPath,
+  getObituaryDisplayName
+} from '../data/obituariesData';
 
 export default function ObituaryDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
 
-  const { obituary, obituaryNumber } = useMemo(() => {
-    const numericId = Number(id);
-    let idx = OBITUARIES_DATA.findIndex(item => item.id === id || String(item.id) === String(id));
-    if (idx === -1 && !Number.isNaN(numericId) && numericId >= 1 && numericId <= OBITUARIES_DATA.length) {
-      idx = numericId - 1;
+  const { obituary, obituaryNumber, canonicalSlug, canonicalPath, isPlaceholder } = useMemo(() => {
+    const rawId = (id || '').trim().toLowerCase();
+    const obituarySlugMatch = rawId.match(/^obituary-(\d+)$/);
+    const numericId = Number(rawId);
+
+    // 1. Direct match by current canonical slug or stored id
+    let idx = OBITUARIES_DATA.findIndex(
+      (item, i) =>
+        String(item.id).toLowerCase() === rawId ||
+        getObituarySlug(item, i).toLowerCase() === rawId
+    );
+
+    // 2. Match by slot number (e.g. /obituaries/obituary-3 or /obituaries/3)
+    if (idx === -1 && obituarySlugMatch) {
+      const targetSlot = Number(obituarySlugMatch[1]);
+      idx = OBITUARIES_DATA.findIndex((item, i) => getObituarySlotNumber(item, i) === targetSlot);
+    } else if (idx === -1 && rawId && !Number.isNaN(numericId) && numericId >= 1) {
+      idx = OBITUARIES_DATA.findIndex((item, i) => getObituarySlotNumber(item, i) === numericId);
+      if (idx === -1 && numericId <= OBITUARIES_DATA.length) {
+        idx = numericId - 1;
+      }
     }
+
     if (idx === -1) idx = 0;
-    return { obituary: OBITUARIES_DATA[idx], obituaryNumber: idx + 1 };
+
+    const matched = OBITUARIES_DATA[idx];
+    const slotNum = getObituarySlotNumber(matched, idx);
+    const slug = getObituarySlug(matched, idx);
+    const placeholderFlag = isPlaceholderObituary(matched);
+
+    return {
+      obituary: matched,
+      obituaryNumber: slotNum,
+      canonicalSlug: slug,
+      canonicalPath: getObituaryPath(matched, idx),
+      isPlaceholder: placeholderFlag,
+    };
   }, [id]);
 
-  const displayName = `Obituary ${obituaryNumber}`;
-  const displayDates = 'DD/MM/YYYY - DD/MM/YYYY';
-  const displayBio = `Placeholder biography text for ${displayName}. This space is reserved for the full life story, personal milestones, cherished memories, and family tribute details.\n\nAdditional placeholder paragraph space for extended obituary text, hobbies, accomplishments, and surviving family mentions.`;
-  const displayResidence = 'Residence Placeholder';
-  const displayService = {
-    locationName: 'Service Location Placeholder',
-    visitationDate: 'Visitation Date Placeholder',
-    visitationTime: 'Time Placeholder',
-    serviceDate: 'Service Date Placeholder',
-    serviceTime: 'Time Placeholder',
-    address: 'Service Address Placeholder',
-    finalDisposition: 'Final Disposition Placeholder',
-    site: 'Location / Site Placeholder',
-  };
-  const displayCreator = {
-    name: 'Family Contact Placeholder',
-    relationship: 'Relationship Placeholder',
-    memberSince: 'YYYY',
-  };
+  // Automatically keep the URL synchronized with the obituary number or deceased name slug
+  useEffect(() => {
+    if (id && id.toLowerCase() !== canonicalSlug.toLowerCase()) {
+      navigate(canonicalPath, { replace: true });
+    }
+  }, [id, canonicalSlug, canonicalPath, navigate]);
+
+  const displayName = isPlaceholder ? `Obituary ${obituaryNumber}` : getObituaryDisplayName(obituary, obituaryNumber - 1);
+  const displayDates = isPlaceholder ? 'DD/MM/YYYY - DD/MM/YYYY' : (obituary.years || obituary.dates);
+  const displayBio = isPlaceholder
+    ? `Placeholder biography text for ${displayName}. This space is reserved for the full life story, personal milestones, cherished memories, and family tribute details.\n\nAdditional placeholder paragraph space for extended obituary text, hobbies, accomplishments, and surviving family mentions.`
+    : obituary.bio;
+  const displayResidence = isPlaceholder ? 'Residence Placeholder' : obituary.residence;
+  const displayService = isPlaceholder
+    ? {
+        locationName: 'Service Location Placeholder',
+        visitationDate: 'Visitation Date Placeholder',
+        visitationTime: 'Time Placeholder',
+        serviceDate: 'Service Date Placeholder',
+        serviceTime: 'Time Placeholder',
+        address: 'Service Address Placeholder',
+        finalDisposition: 'Final Disposition Placeholder',
+        site: 'Location / Site Placeholder',
+      }
+    : obituary.service;
+  const displayCreator = isPlaceholder
+    ? {
+        name: 'Family Contact Placeholder',
+        relationship: 'Relationship Placeholder',
+        memberSince: 'YYYY',
+        img: '',
+      }
+    : obituary.creator;
   const placeholderPhotosCount = obituary?.otherPhotos?.length || 6;
+
+  useEffect(() => {
+    document.title = `${displayName} | Middleton Funeral Services`;
+  }, [displayName]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -71,32 +126,37 @@ export default function ObituaryDetails() {
     window.print();
   };
 
-  const buildPlaceholderCondolences = () => [
-    {
-      name: 'Guest Name Placeholder 1',
-      message: `Placeholder condolence message for ${displayName}. This space is reserved for words of comfort and shared memories.`,
-      date: 'Date Placeholder',
-      timestamp: 3,
-    },
-    {
-      name: 'Guest Name Placeholder 2',
-      message: `Placeholder condolence message for ${displayName}. Friends and family messages will appear here.`,
-      date: 'Date Placeholder',
-      timestamp: 2,
-    },
-    {
-      name: 'Guest Name Placeholder 3',
-      message: `Placeholder condolence message for ${displayName}. Reserved tribute space.`,
-      date: 'Date Placeholder',
-      timestamp: 1,
-    },
-  ];
+  const buildInitialCondolences = () => {
+    if (!isPlaceholder && obituary.condolences?.length) {
+      return obituary.condolences;
+    }
+    return [
+      {
+        name: 'Guest Name Placeholder 1',
+        message: `Placeholder condolence message for ${displayName}. This space is reserved for words of comfort and shared memories.`,
+        date: 'Date Placeholder',
+        timestamp: 3,
+      },
+      {
+        name: 'Guest Name Placeholder 2',
+        message: `Placeholder condolence message for ${displayName}. Friends and family messages will appear here.`,
+        date: 'Date Placeholder',
+        timestamp: 2,
+      },
+      {
+        name: 'Guest Name Placeholder 3',
+        message: `Placeholder condolence message for ${displayName}. Reserved tribute space.`,
+        date: 'Date Placeholder',
+        timestamp: 1,
+      },
+    ];
+  };
 
-  const [condolences, setCondolences] = useState(() => buildPlaceholderCondolences());
+  const [condolences, setCondolences] = useState(() => buildInitialCondolences());
 
   useEffect(() => {
-    setCondolences(buildPlaceholderCondolences());
-  }, [obituaryNumber]);
+    setCondolences(buildInitialCondolences());
+  }, [obituaryNumber, isPlaceholder, canonicalSlug]);
 
   const sortedCondolences = useMemo(() => {
     return [...condolences].sort((a, b) => b.timestamp - a.timestamp);
@@ -155,9 +215,15 @@ export default function ObituaryDetails() {
           </div>
 
           <div className="flex flex-col md:flex-row items-center gap-8">
-            <div className="w-40 h-40 rounded-full border-4 border-dashed border-white/50 bg-white/10 flex flex-col items-center justify-center text-white/80 shrink-0 shadow-lg px-4 text-center">
-              <span className="text-[11px] font-bold uppercase tracking-widest leading-tight">Image Placeholder</span>
-            </div>
+            {isPlaceholder ? (
+              <div className="w-40 h-40 rounded-full border-4 border-dashed border-white/50 bg-white/10 flex flex-col items-center justify-center text-white/80 shrink-0 shadow-lg px-4 text-center">
+                <span className="text-[11px] font-bold uppercase tracking-widest leading-tight">Image Placeholder</span>
+              </div>
+            ) : (
+              <div className="w-40 h-40 rounded-full border-4 border-white overflow-hidden shrink-0 shadow-lg">
+                <img src={obituary.img} alt={displayName} className="w-full h-full object-cover" />
+              </div>
+            )}
             <div className="text-white text-center md:text-left">
               <h1 className="text-5xl md:text-6xl font-serif font-bold mb-2 drop-shadow-md text-white">{displayName}</h1>
               <p className="text-white/90 mb-6 font-medium tracking-wide text-base">
@@ -409,11 +475,17 @@ export default function ObituaryDetails() {
 
                 {/* Combined Photos Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                  {Array.from({ length: placeholderPhotosCount }).map((_, i) => (
-                    <div key={`placeholder-${i}`} className="aspect-square bg-gray-50 rounded-2xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 p-4 text-center">
-                      <span className="text-[11px] font-bold uppercase tracking-widest leading-tight">Photo Placeholder {i + 1}</span>
-                    </div>
-                  ))}
+                  {isPlaceholder
+                    ? Array.from({ length: placeholderPhotosCount }).map((_, i) => (
+                        <div key={`placeholder-${i}`} className="aspect-square bg-gray-50 rounded-2xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 p-4 text-center">
+                          <span className="text-[11px] font-bold uppercase tracking-widest leading-tight">Photo Placeholder {i + 1}</span>
+                        </div>
+                      ))
+                    : obituary.otherPhotos.map((photoUrl, i) => (
+                        <div key={`official-${i}`} className="aspect-square bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 shadow-md relative group">
+                          <img src={photoUrl} alt={`${displayName} memorial photo ${i + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        </div>
+                      ))}
 
                   {uploadedPhotos.map((photo, i) => (
                     <div key={`user-${i}`} className="aspect-square bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 shadow-md relative group">
@@ -511,11 +583,17 @@ export default function ObituaryDetails() {
              {/* Decorative faint flower */}
              <CustomIcon size={120} className="absolute -top-10 -right-10 opacity-10 rotate-12 pointer-events-none" />
 
-             <div className="w-24 h-24 rounded-full mb-5 border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm relative z-10 px-2 text-center">
-                <span className="text-[9px] font-bold uppercase tracking-widest leading-tight">Image Placeholder</span>
-             </div>
+             {isPlaceholder || !displayCreator.img ? (
+               <div className="w-24 h-24 rounded-full mb-5 border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm relative z-10 px-2 text-center">
+                 <span className="text-[9px] font-bold uppercase tracking-widest leading-tight">Image Placeholder</span>
+               </div>
+             ) : (
+               <div className="w-24 h-24 rounded-full overflow-hidden mb-5 border-2 border-white shadow-md relative z-10">
+                 <img src={displayCreator.img} alt={displayCreator.name} className="w-full h-full object-cover" />
+               </div>
+             )}
              
-             <h3 className="font-bold text-lg text-gray-400 italic mb-1 relative z-10">{displayCreator.name}</h3>
+             <h3 className={`font-bold text-lg mb-1 relative z-10 ${isPlaceholder ? 'text-gray-400 italic' : 'text-gray-900'}`}>{displayCreator.name}</h3>
              <p className="text-xs font-semibold text-[#411548] mb-1 relative z-10">{displayCreator.relationship}</p>
              <p className="text-xs text-gray-400 mb-6 relative z-10">Member Since : {displayCreator.memberSince}</p>
              
@@ -627,19 +705,35 @@ export default function ObituaryDetails() {
               </button>
             </div>
 
-            {/* Map Placeholder Frame */}
-            <div className="w-full h-[360px] bg-gray-50 border-y-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
-              <MapPin size={32} className="text-gray-300 mb-3" />
-              <span className="text-xs font-bold uppercase tracking-widest mb-1">Map Placeholder</span>
-              <p className="text-sm font-light max-w-sm">
-                This space is reserved for the interactive service location map and directions.
-              </p>
-            </div>
+            {/* Map Frame / Placeholder */}
+            {isPlaceholder ? (
+              <div className="w-full h-[360px] bg-gray-50 border-y-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                <MapPin size={32} className="text-gray-300 mb-3" />
+                <span className="text-xs font-bold uppercase tracking-widest mb-1">Map Placeholder</span>
+                <p className="text-sm font-light max-w-sm">
+                  This space is reserved for the interactive service location map and directions.
+                </p>
+              </div>
+            ) : (
+              <div className="w-full h-[360px] bg-gray-100 relative">
+                <iframe
+                  title="Service Location Google Map"
+                  width="100%"
+                  height="100%"
+                  frameBorder="0"
+                  scrolling="no"
+                  marginHeight={0}
+                  marginWidth={0}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(obituary.service.address)}&hl=en&z=15&output=embed`}
+                  className="w-full h-full border-0"
+                ></iframe>
+              </div>
+            )}
 
             {/* Modal Footer */}
             <div className="p-5 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0">
-              <div className="text-xs text-gray-400 italic font-medium">
-                Pinned at <span className="font-bold text-gray-500">{displayService.locationName}</span>
+              <div className={`text-xs font-medium ${isPlaceholder ? 'text-gray-400 italic' : 'text-gray-500'}`}>
+                Pinned at <span className={`font-bold ${isPlaceholder ? 'text-gray-500' : 'text-gray-800'}`}>{displayService.locationName}</span>
               </div>
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <button 
@@ -648,6 +742,16 @@ export default function ObituaryDetails() {
                 >
                   Close
                 </button>
+                {!isPlaceholder && obituary.service.googleMapsUrl && (
+                  <a
+                    href={obituary.service.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-white border border-[#411548] text-[#411548] px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-[#411548] hover:text-white transition-all flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    Open in Google Maps <ArrowRight size={14} />
+                  </a>
+                )}
               </div>
             </div>
           </div>

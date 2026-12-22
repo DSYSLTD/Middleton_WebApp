@@ -11,6 +11,8 @@ export interface ObituaryItem {
   familyImg: string; // Family member passport photo
   otherPhotos: string[];
   featured: boolean;
+  isPlaceholder?: boolean;
+  slotNumber?: number;
   abstract: string;
   category: 'Woman' | 'Man' | 'Veteran' | 'Youth' | 'Teen' | 'Others';
   bio: string;
@@ -53,7 +55,9 @@ export interface ObituaryItem {
 
 export const OBITUARIES_DATA: ObituaryItem[] = [
   {
-    id: 'eleanor-vance',
+    id: 'obituary-1',
+    slotNumber: 1,
+    isPlaceholder: true,
     name: 'Eleanor Vance',
     years: '1942–2026',
     dates: '15/09/1942 - 05/09/2026',
@@ -126,7 +130,9 @@ Eleanor treasured family gatherings, meaningful conversations, gardening and qui
     },
   },
   {
-    id: 'robert-miller',
+    id: 'obituary-2',
+    slotNumber: 2,
+    isPlaceholder: true,
     name: 'Robert Miller',
     years: '1948–2026',
     dates: '12/04/1948 - 12/09/2026',
@@ -199,7 +205,9 @@ Robert enjoyed spending time outdoors, sharing stories with friends and gatherin
     },
   },
   {
-    id: 'john-sterling',
+    id: 'obituary-3',
+    slotNumber: 3,
+    isPlaceholder: true,
     name: 'John Sterling',
     years: '1955–2026',
     dates: '03/11/1955 - 19/09/2026',
@@ -272,7 +280,9 @@ John valued family above all else and enjoyed spending time outdoors, catching u
     },
   },
   {
-    id: 'daniel-brooks',
+    id: 'obituary-4',
+    slotNumber: 4,
+    isPlaceholder: true,
     name: 'Daniel Brooks',
     years: '1988–2026',
     dates: '1988 - 2026',
@@ -345,7 +355,9 @@ Daniel was known for his generosity, infectious smile and willingness to encoura
     },
   },
   {
-    id: 'olivia-carter',
+    id: 'obituary-5',
+    slotNumber: 5,
+    isPlaceholder: true,
     name: 'Olivia Carter',
     years: '1993–2026',
     dates: '1993 - 2026',
@@ -418,7 +430,9 @@ Olivia enjoyed spending time with family and friends, volunteering in her commun
     },
   },
   {
-    id: 'martha-henderson',
+    id: 'obituary-6',
+    slotNumber: 6,
+    isPlaceholder: true,
     name: 'Martha Henderson',
     years: '1946–2026',
     dates: '1946 - 2026',
@@ -491,7 +505,9 @@ Martha enjoyed cooking for family gatherings, gardening and spending quiet after
     },
   },
   {
-    id: 'william-anderson',
+    id: 'obituary-7',
+    slotNumber: 7,
+    isPlaceholder: true,
     name: 'William Anderson',
     years: '1951–2026',
     dates: '1951 - 2026',
@@ -564,7 +580,9 @@ William enjoyed fishing, woodworking, watching sports and spending time outdoors
     },
   },
   {
-    id: 'grace-kwamboka',
+    id: 'obituary-8',
+    slotNumber: 8,
+    isPlaceholder: true,
     name: 'Dr. Grace Kwamboka',
     years: '1960–2026',
     dates: '1960 - 2026',
@@ -637,7 +655,9 @@ She enjoyed reading, traveling, music and spending time with family. Her thought
     },
   },
   {
-    id: 'michael-reed',
+    id: 'obituary-9',
+    slotNumber: 9,
+    isPlaceholder: true,
     name: 'Michael Reed',
     years: '1990–2026',
     dates: '1990 - 2026',
@@ -710,7 +730,9 @@ Michael enjoyed technology, sports, traveling and spending time with friends. He
     },
   },
   {
-    id: 'sophia-martin',
+    id: 'obituary-10',
+    slotNumber: 10,
+    isPlaceholder: true,
     name: 'Sophia Martin',
     years: '1994–2026',
     dates: '1994 - 2026',
@@ -784,6 +806,66 @@ Sophia loved music, photography, nature and spending time with her family and cl
   },
 ];
 
+export function slugifyObituaryName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function isPlaceholderObituary(item: ObituaryItem): boolean {
+  if (item.isPlaceholder === true) return true;
+  if (item.isPlaceholder === false) return false;
+  return /^obituary-\d+$/i.test(String(item.id));
+}
+
+export function getObituarySlotNumber(item: ObituaryItem, index?: number): number {
+  if (typeof item.slotNumber === 'number' && item.slotNumber > 0) {
+    return item.slotNumber;
+  }
+  const idMatch = String(item.id).match(/^obituary-(\d+)$/i);
+  if (idMatch) {
+    return Number(idMatch[1]);
+  }
+  if (typeof index === 'number' && index >= 0) {
+    return index + 1;
+  }
+  const foundIdx = OBITUARIES_DATA.findIndex(o => String(o.id) === String(item.id));
+  return foundIdx >= 0 ? foundIdx + 1 : 1;
+}
+
+export function getObituarySlug(item: ObituaryItem, index?: number): string {
+  const nameSlug = slugifyObituaryName(item.name || '');
+  if (!isPlaceholderObituary(item) && nameSlug && !/^obituary-\d+$/i.test(nameSlug)) {
+    return nameSlug;
+  }
+  return `obituary-${getObituarySlotNumber(item, index)}`;
+}
+
+export function getObituaryPath(item: ObituaryItem, index?: number): string {
+  return `/obituaries/${getObituarySlug(item, index)}`;
+}
+
+export function getObituaryDisplayName(item: ObituaryItem, index?: number): string {
+  if (!isPlaceholderObituary(item) && item.name && item.name.trim()) {
+    return item.name.trim();
+  }
+  return `Obituary ${getObituarySlotNumber(item, index)}`;
+}
+
+function getUniqueObituarySlug(baseSlug: string, existingItems: ObituaryItem[]): string {
+  let candidate = baseSlug || `obituary-${Date.now()}`;
+  let suffix = 2;
+  while (existingItems.some(o => String(o.id) === candidate)) {
+    candidate = `${baseSlug}-${suffix}`;
+    suffix += 1;
+  }
+  return candidate;
+}
+
 export function getCustomObituaries(): ObituaryItem[] {
   try {
     const saved = localStorage.getItem('middleton_custom_obituaries');
@@ -796,26 +878,65 @@ export function getCustomObituaries(): ObituaryItem[] {
   return [];
 }
 
-export function saveCustomObituary(item: ObituaryItem) {
-  try {
-    const existing = getCustomObituaries();
-    const updated = [item, ...existing];
-    localStorage.setItem('middleton_custom_obituaries', JSON.stringify(updated));
-    // Prepend to runtime array if not already present
-    if (!OBITUARIES_DATA.some(o => String(o.id) === String(item.id))) {
-      OBITUARIES_DATA.unshift(item);
+function applyCustomObituaryToRuntime(item: ObituaryItem) {
+  const alreadyIdx = OBITUARIES_DATA.findIndex(o => String(o.id) === String(item.id));
+  if (alreadyIdx >= 0) {
+    OBITUARIES_DATA[alreadyIdx] = item;
+    return;
+  }
+  if (typeof item.slotNumber === 'number') {
+    const slotIdx = OBITUARIES_DATA.findIndex(o => o.slotNumber === item.slotNumber);
+    if (slotIdx >= 0) {
+      OBITUARIES_DATA[slotIdx] = item;
+      return;
     }
+  }
+  OBITUARIES_DATA.unshift(item);
+}
+
+export function saveCustomObituary(item: ObituaryItem): string {
+  const baseSlug = slugifyObituaryName(item.name || '');
+  const nonPlaceholderExisting = OBITUARIES_DATA.filter(o => !isPlaceholderObituary(o));
+  const finalSlug = getUniqueObituarySlug(baseSlug, nonPlaceholderExisting);
+
+  // Assign the first available placeholder slot so /obituaries/obituary-N redirects cleanly
+  const firstPlaceholderIdx = OBITUARIES_DATA.findIndex(o => isPlaceholderObituary(o));
+  const assignedSlot =
+    typeof item.slotNumber === 'number'
+      ? item.slotNumber
+      : firstPlaceholderIdx >= 0
+        ? getObituarySlotNumber(OBITUARIES_DATA[firstPlaceholderIdx], firstPlaceholderIdx)
+        : OBITUARIES_DATA.length + 1;
+
+  const normalizedItem: ObituaryItem = {
+    ...item,
+    id: finalSlug,
+    isPlaceholder: false,
+    slotNumber: assignedSlot,
+  };
+
+  try {
+    const existing = getCustomObituaries().filter(o => String(o.id) !== finalSlug);
+    const updated = [normalizedItem, ...existing];
+    localStorage.setItem('middleton_custom_obituaries', JSON.stringify(updated));
   } catch (e) {
     console.error('Failed to save custom obituary', e);
   }
+
+  applyCustomObituaryToRuntime(normalizedItem);
+  return finalSlug;
 }
 
 // Hydrate on module load
 if (typeof window !== 'undefined') {
   const customItems = getCustomObituaries();
   customItems.forEach(item => {
-    if (!OBITUARIES_DATA.some(o => String(o.id) === String(item.id))) {
-      OBITUARIES_DATA.unshift(item);
-    }
+    const baseSlug = slugifyObituaryName(item.name || '') || String(item.id);
+    const normalizedItem: ObituaryItem = {
+      ...item,
+      id: /^submitted-\d+$/i.test(String(item.id)) ? baseSlug : item.id,
+      isPlaceholder: false,
+    };
+    applyCustomObituaryToRuntime(normalizedItem);
   });
 }

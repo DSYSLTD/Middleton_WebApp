@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import CustomIcon from '../components/CustomIcon';
 import { useAuth } from '../context/AuthContext';
-import { ObituaryItem, saveCustomObituary } from '../data/obituariesData';
+import { ObituaryItem, saveCustomObituary, slugifyObituaryName } from '../data/obituariesData';
 import FormProgressBar from '../components/FormProgressBar';
 
 interface InitialCondolence {
@@ -218,11 +218,13 @@ export default function SubmitObituary() {
     const yearsFormatted = `${birthYear}–${passYear}`;
     const datesFormatted = `${dateOfBirth ? new Date(dateOfBirth).toLocaleDateString() : ''} - ${dateOfPassing ? new Date(dateOfPassing).toLocaleDateString() : ''}`;
 
-    const newObituaryId = `submitted-${Date.now()}`;
+    const deceasedName = `${firstName.trim()} ${lastName.trim()}`.trim();
+    const newObituaryId = slugifyObituaryName(deceasedName) || `obituary-${Date.now()}`;
 
     const newObituary: ObituaryItem = {
       id: newObituaryId,
-      name: `${firstName.trim()} ${lastName.trim()}`,
+      isPlaceholder: false,
+      name: deceasedName,
       years: yearsFormatted,
       dates: datesFormatted,
       location: location || 'Twin Cities, MN',
@@ -270,8 +272,8 @@ export default function SubmitObituary() {
       }
     };
 
-    saveCustomObituary(newObituary);
-    setPublishedId(newObituaryId);
+    const publishedSlug = saveCustomObituary(newObituary);
+    setPublishedId(publishedSlug);
     setStep('success');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

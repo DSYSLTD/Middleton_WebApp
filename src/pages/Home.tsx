@@ -6,7 +6,13 @@ import { Phone, ArrowRight, Clock, FileText, Mail, BookOpen, Heart, MessageSquar
 import CustomIcon from '../components/CustomIcon';
 import { HERO_SLIDER_IMAGES } from '../constants/assets';
 import { DRIVE_IMAGES, getDriveImageUrl } from '../utils/driveImages';
-import { OBITUARIES_DATA } from '../data/obituariesData';
+import {
+  OBITUARIES_DATA,
+  isPlaceholderObituary,
+  getObituarySlotNumber,
+  getObituaryDisplayName,
+  getObituaryPath
+} from '../data/obituariesData';
 
 export default function Home() {
   const { openDownloadModal, openCallbackModal } = useModals();
@@ -28,7 +34,19 @@ export default function Home() {
     setCurrentSlide((prev) => (prev - 1 + HERO_SLIDER_IMAGES.length) % HERO_SLIDER_IMAGES.length);
   };
 
-  const recentObituaries = OBITUARIES_DATA.filter((person) => person.featured);
+  const recentObituaries = OBITUARIES_DATA.filter((person) => person.featured).map((person, idx) => {
+    const isPlaceholder = isPlaceholderObituary(person);
+    const slotNumber = getObituarySlotNumber(person, idx);
+    return {
+      ...person,
+      isPlaceholder,
+      slotNumber,
+      displayName: getObituaryDisplayName(person, idx),
+      displayDates: isPlaceholder ? 'DD/MM/YYYY - DD/MM/YYYY' : (person.years || person.dates),
+      displayLocation: isPlaceholder ? 'Location Placeholder' : person.location,
+      obituaryPath: getObituaryPath(person, idx),
+    };
+  });
 
   const blogPosts = [
     { title: "Understanding Ambiguous Loss", category: "Grief Support", date: "May 1, 2026" },
@@ -362,30 +380,35 @@ export default function Home() {
                 key={person.id}
                 className="bg-gray-50/70 p-6 rounded-[2.5rem] border border-gray-100 hover:border-purple-200 hover:shadow-xl transition-all duration-300 group cursor-pointer text-center flex flex-col items-center justify-between"
               >
-                <Link to={`/obituaries/${person.id}`} className="block w-full">
-                  {/* Circular Photo Frame */}
-                  <div className="w-36 h-36 mx-auto rounded-full overflow-hidden mb-4 relative bg-gray-100 border-4 border-white shadow-md group-hover:border-[#411548] transition-all duration-300">
-                    <img 
-                      src={person.img} 
-                      alt={person.name} 
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
+                <Link to={person.obituaryPath} className="block w-full" aria-label={`View ${person.displayName}`}>
+                  {person.isPlaceholder ? (
+                    <div className="w-36 h-36 mx-auto rounded-full mb-4 bg-white border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 px-3 group-hover:border-[#411548]/50 transition-all duration-300">
+                      <span className="text-[10px] font-bold uppercase tracking-widest leading-tight">Image Placeholder</span>
+                    </div>
+                  ) : (
+                    <div className="w-36 h-36 mx-auto rounded-full overflow-hidden mb-4 relative bg-gray-100 border-4 border-white shadow-md group-hover:border-[#411548] transition-all duration-300">
+                      <img 
+                        src={person.img} 
+                        alt={person.displayName} 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  )}
                   
                   <span className="inline-block bg-[#411548]/10 text-[#411548] text-[9px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">
-                    {person.location}
+                    {person.displayLocation}
                   </span>
 
                   <h3 className="font-serif text-lg font-bold text-[#411548] uppercase tracking-tight group-hover:text-black transition-colors mb-1 truncate w-full">
-                    {person.name}
+                    {person.displayName}
                   </h3>
-                  <p className="text-gray-500 font-bold text-[10px] uppercase tracking-widest mb-4">
-                    {person.years || person.dates}
+                  <p className="text-gray-400 font-bold text-[10px] uppercase tracking-widest mb-4">
+                    {person.displayDates}
                   </p>
                   
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-[#411548] uppercase tracking-wider group-hover:translate-x-1 transition-transform">
-                    Read Tribute <ArrowRight size={12} />
+                    {person.isPlaceholder ? 'View Placeholder' : 'Read Tribute'} <ArrowRight size={12} />
                   </span>
                 </Link>
               </div>
